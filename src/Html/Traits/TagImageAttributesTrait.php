@@ -31,10 +31,6 @@ trait TagImageAttributesTrait
                 $items[] = "$url " . (is_numeric($descriptor) ? "{$descriptor}w" : $descriptor);
             }
 
-            if (count($items) === 1 && !array_key_exists('src', $this->attributes)) {
-                return $this->src(array_pop($srcset));
-            }
-
             $srcset = implode(',', $items);
         }
 
