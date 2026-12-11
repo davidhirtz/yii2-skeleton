@@ -108,6 +108,61 @@ class UserCanTest extends TestCase
         self::assertTrue($this->getWebUser()->canManageUser($manager));
     }
 
+    public function testAnAdminCanAssignTheOtherRoles(): void
+    {
+        $admin = $this->getUserFromFixture('admin');
+        $this->assignAdminRole($admin->id);
+        $this->loginAs($admin);
+
+        self::assertFalse($this->getWebUser()->can(User::AUTH_ROLE_MANAGER));
+        self::assertTrue($this->getWebUser()->canAssignAuthItem(User::AUTH_ROLE_MANAGER));
+        self::assertTrue($this->getWebUser()->canAssignAuthItem(User::AUTH_ROLE_ADMIN));
+        self::assertFalse($this->getWebUser()->canAssignAuthItem('doesNotExist'));
+    }
+
+    public function testAnAdminCannotAssignARoleWithAPermissionTheyLack(): void
+    {
+        $auth = Yii::$app->getAuthManager();
+
+        $permission = $auth->createPermission('testPermission');
+        $auth->add($permission);
+
+        $role = $auth->createRole('testRole');
+        $auth->add($role);
+        $auth->addChild($role, $permission);
+
+        $admin = $this->getUserFromFixture('admin');
+        $this->assignAdminRole($admin->id);
+        $this->loginAs($admin);
+
+        self::assertFalse($this->getWebUser()->canAssignAuthItem('testRole'));
+        self::assertFalse($this->getWebUser()->canAssignAuthItem('testPermission'));
+    }
+
+    public function testAManagerCanAssignTheirOwnRoleButNotAdmin(): void
+    {
+        $manager = $this->getUserFromFixture('admin');
+        $this->assignManagerRole($manager->id);
+        $this->loginAs($manager);
+
+        self::assertTrue($this->getWebUser()->canAssignAuthItem(User::AUTH_ROLE_MANAGER));
+        self::assertFalse($this->getWebUser()->canAssignAuthItem(User::AUTH_ROLE_ADMIN));
+    }
+
+    public function testHoldingARolesPermissionsDoesNotAssignTheRole(): void
+    {
+        $actor = $this->getUserFromFixture('disabled');
+        $auth = Yii::$app->getAuthManager();
+
+        foreach ($auth->getPermissionsByRole(User::AUTH_ROLE_MANAGER) as $permission) {
+            $auth->assign($permission, $actor->id);
+        }
+
+        $this->loginAs($actor);
+
+        self::assertFalse($this->getWebUser()->canAssignAuthItem(User::AUTH_ROLE_MANAGER));
+    }
+
     private function loginAs(User $user): void
     {
         $this->getWebUser()->disableRbacForOwner = false;

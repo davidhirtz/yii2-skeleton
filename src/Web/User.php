@@ -608,6 +608,27 @@ class User extends \yii\web\User
     }
 
     /**
+     * Roles never contain each other, so holding one does not answer for an administrator passing on another.
+     */
+    public function canAssignAuthItem(string $name): bool
+    {
+        if ($this->can($name)) {
+            return true;
+        }
+
+        $id = $this->getId();
+
+        if ($id === null || !in_array(\Hirtz\Skeleton\Models\User::AUTH_ROLE_ADMIN, $this->getRoleNames($id), true)) {
+            return false;
+        }
+
+        $auth = Yii::$app->getAuthManager();
+
+        return $auth->getRole($name)
+            && !array_diff(array_keys($auth->getPermissionsByRole($name)), $this->getPermissionNames($id));
+    }
+
+    /**
      * @return list<string>
      */
     private function getPermissionNames(int|string $userId): array

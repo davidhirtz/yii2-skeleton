@@ -220,6 +220,41 @@ class UserAuthControllerTest extends TestCase
         self::assertNotEmpty($this->getWebSession()->getFlash('success'));
     }
 
+    public function testAnAdminAssignsAndRevokesTheManagerRole(): void
+    {
+        $this->login();
+        $user = $this->getUserFromFixture('disabled');
+        $params = ['id' => $user->id, 'name' => User::AUTH_ROLE_MANAGER, 'type' => Item::TYPE_ROLE];
+
+        $this->post('admin/user-auth/create', $params);
+        self::assertArrayHasKey(User::AUTH_ROLE_MANAGER, Yii::$app->getAuthManager()->getRolesByUser($user->id));
+
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $html = Yii::$app->runAction('admin/user-auth/index', ['id' => $user->id]);
+
+        self::assertIsString($html);
+        self::assertStringContainsString(
+            'user-auth/delete?id=' . $user->id . '&amp;name=' . User::AUTH_ROLE_MANAGER,
+            $html
+        );
+
+        $this->post('admin/user-auth/delete', $params);
+        self::assertEmpty(Yii::$app->getAuthManager()->getRolesByUser($user->id));
+    }
+
+    public function testDeleteRefusesARoleTheActorCannotPassOn(): void
+    {
+        $actor = $this->loginWithAuthUpdateOnly();
+
+        $this->expectException(ForbiddenHttpException::class);
+
+        $this->post('admin/user-auth/delete', [
+            'id' => $actor->id,
+            'name' => User::AUTH_ROLE_MANAGER,
+            'type' => Item::TYPE_ROLE,
+        ]);
+    }
+
     public function testRevokingYourOwnPermissionLeadsToYourAccount(): void
     {
         $user = $this->loginWithAuthUpdateOnly();

@@ -118,7 +118,7 @@ class UserAuthController extends Controller
     }
 
     /**
-     * Refuses an item the acting user does not hold, or `authUpdate` alone could assign the `admin` role.
+     * Refuses an item the acting user cannot pass on, or `authUpdate` alone could assign the `admin` role.
      */
     protected function getAuthItem(string $name, int $type): Permission|Role
     {
@@ -134,7 +134,7 @@ class UserAuthController extends Controller
             throw new NotFoundHttpException();
         }
 
-        if (!$this->webuser->can($role->name)) {
+        if (!$this->webuser->canAssignAuthItem($role->name)) {
             throw new ForbiddenHttpException();
         }
 
