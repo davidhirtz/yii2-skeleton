@@ -15,6 +15,7 @@ use Hirtz\Skeleton\Widgets\Grids\Traits\ModelReferenceGridTrait;
 use Override;
 use Yii;
 use yii\data\ArrayDataProvider;
+use yii\db\Expression;
 
 class ModelReferenceTraitTest extends TestCase
 {
@@ -58,6 +59,21 @@ class ModelReferenceTraitTest extends TestCase
 
         self::assertNull($references[1]->getModel());
         self::assertSame(['Å.東京' => 1], $references[1]->getAttributeLabelCounts());
+    }
+
+    public function testTheCountsAreReadInNameOrder(): void
+    {
+        Yii::$app->getDb()->createCommand()->insert(ModelReferenceRecord::tableName(), [
+            'model_class' => User::class,
+            'model_id' => 1,
+            'attribute_counts' => new Expression("'{\"name\": 1, \"Å.東京\": 3, \"email\": 2}'"),
+        ])->execute();
+
+        $reference = ModelReferenceRecord::find()->one();
+
+        self::assertNotNull($reference);
+        self::assertSame(['email' => 2, 'name' => 1, 'Å.東京' => 3], $reference->attribute_counts);
+        self::assertSame([], $reference->getDirtyAttributes());
     }
 
     public function testTheGridLeadsToAnOwnerTheUserMayOpen(): void

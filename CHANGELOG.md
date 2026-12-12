@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fixed `ModelReferenceTrait::$attribute_counts` coming back in MySQL's key order instead of by name
 - Fixed counting a `SearchQuery` under MySQL's `only_full_group_by`
 - Added `search/optimize` and `SearchDriverInterface::optimize()`; `clear()` takes `$indexedBefore`
 - Changed `search/rebuild` and `MysqlDriver::index()` to update rows in place instead of deleting and reinserting them

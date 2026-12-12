@@ -23,6 +23,22 @@ use yii\base\Model;
 trait ModelReferenceTrait
 {
     /**
+     * MySQL's `json` column sorts an object's keys by length; the counts are kept in name order on every database.
+     */
+    public function afterFind(): void
+    {
+        parent::afterFind();
+
+        if (is_array($this->attribute_counts)) {
+            $counts = $this->attribute_counts;
+            ksort($counts);
+
+            $this->setAttribute('attribute_counts', $counts);
+            $this->setOldAttribute('attribute_counts', $counts);
+        }
+    }
+
+    /**
      * The owner, `null` when it is gone or its class is.
      */
     public function getModel(): ?ActiveRecord
