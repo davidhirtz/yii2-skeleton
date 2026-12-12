@@ -1,4 +1,4 @@
-## Unreleased
+## 3.33.0 (December 12, 2026)
 
 - Fixed `ModelReferenceTrait::$attribute_counts` coming back in MySQL's key order instead of by name
 - Fixed counting a `SearchQuery` under MySQL's `only_full_group_by`
