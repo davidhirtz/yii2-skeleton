@@ -93,8 +93,9 @@ jobs:
       - name: Migrate the test database
         run: php -r 'require "vendor/autoload.php"; require "vendor/yiisoft/yii2/Yii.php"; exit((int)(new Hirtz\Skeleton\Console\Application(require "config/test.php"))->run());' -- migrate --interactive=0 --skip-backup
 
+      # The upgrade's tests need the private davidhirtz/yii2-upgrade beside the bundle; they run in the monorepo.
       - name: Run the tests
-        run: composer test
+        run: composer test -- --exclude-group upgrade
 
       - name: Run the static analysis
         run: composer phpstan

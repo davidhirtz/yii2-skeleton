@@ -79,6 +79,6 @@ trait UpgradeMigrationTrait
             }
         }
 
-        self::markTestSkipped("davidhirtz/yii2-upgrade is not beside this checkout, so $path cannot be read.");
+        self::markTestSkipped("davidhirtz/yii2-upgrade is not beside this checkout, so $path cannot be read; tag the test #[Group('upgrade')], which bundle CI excludes.");
     }
 }

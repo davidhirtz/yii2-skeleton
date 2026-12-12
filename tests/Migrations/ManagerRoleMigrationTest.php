@@ -8,9 +8,11 @@ use Hirtz\Skeleton\Models\User;
 use Hirtz\Skeleton\Test\TestCase;
 use Hirtz\Skeleton\Test\Traits\UpgradeMigrationTrait;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 use Yii;
 
+#[Group('upgrade')]
 class ManagerRoleMigrationTest extends TestCase
 {
     use UpgradeMigrationTrait;

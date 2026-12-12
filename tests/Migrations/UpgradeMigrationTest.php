@@ -6,12 +6,14 @@ namespace Hirtz\Skeleton\Tests\Migrations;
 
 use Hirtz\Skeleton\Test\TestCase;
 use Hirtz\Skeleton\Test\Traits\UpgradeMigrationTrait;
+use PHPUnit\Framework\Attributes\Group;
 use ReflectionClass;
 use yii\db\Migration;
 
 /**
  * The one place that proves the file the upgrade ships declares the class the history names it by.
  */
+#[Group('upgrade')]
 class UpgradeMigrationTest extends TestCase
 {
     use UpgradeMigrationTrait;

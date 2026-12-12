@@ -9,6 +9,7 @@ use Hirtz\Skeleton\Test\TestCase;
 use Hirtz\Skeleton\Test\Traits\UpgradeMigrationTrait;
 use Hirtz\Skeleton\Test\Traits\UserFixtureTrait;
 use Override;
+use PHPUnit\Framework\Attributes\Group;
 use RuntimeException;
 use Yii;
 use yii\db\Command;
@@ -17,6 +18,7 @@ use yii\db\Query;
 /**
  * The DDL commits the test transaction: the fixture rows are unloaded by hand, the columns dropped in `tearDown()`.
  */
+#[Group('upgrade')]
 class UserAttributesMigrationTest extends TestCase
 {
     use UpgradeMigrationTrait;
