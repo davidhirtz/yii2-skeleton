@@ -48,10 +48,10 @@ class SaveTranslations
                 continue;
             }
 
-            if ($value === null) {
-                $record?->delete();
-            } else {
+            if ($value !== null) {
                 $this->upsert($language, $attribute, $value);
+            } elseif ($record !== null) {
+                $record->delete();
             }
 
             $changes[$name] = $previous;
