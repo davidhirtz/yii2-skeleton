@@ -62,7 +62,7 @@ class AccountMenu extends Widget
                 ->routes([
                     'admin/account/',
                     // the account's tabs beyond its controller; their `view` is a manager's look at another user
-                    'admin/(grant|mcp-token|credential)/(?!view)',
+                    'admin/(grant|mcp|mcp-token|credential)/(?!view)',
                 ])
                 ->icon('user')
             : null;

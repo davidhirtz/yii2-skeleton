@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Added the account's *Connect AI* page (`admin/mcp/index`) and the admin's `data-copy` buttons
 - Added `Web\User::canAssignAuthItem()`: an admin can assign and revoke the other roles
 - Fixed `migrate` exiting 0 when it refuses to run; `checkHistory()` and `repairHistory()` now throw
 - Fixed `Source::srcset()` turning a single URL into `src`, which a `<picture>` ignores

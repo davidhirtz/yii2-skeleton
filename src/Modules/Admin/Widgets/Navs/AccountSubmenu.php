@@ -9,6 +9,7 @@ use Hirtz\Skeleton\Mcp\Mcp;
 use Hirtz\Skeleton\Modules\Admin\Controllers\CredentialController;
 use Hirtz\Skeleton\Modules\Admin\Controllers\AccountController;
 use Hirtz\Skeleton\Modules\Admin\Controllers\GrantController;
+use Hirtz\Skeleton\Modules\Admin\Controllers\McpController;
 use Hirtz\Skeleton\Modules\Admin\Controllers\McpTokenController;
 use Hirtz\Skeleton\Widgets\Navs\NavItem;
 use Hirtz\Skeleton\Widgets\Navs\Submenu;
@@ -24,6 +25,7 @@ class AccountSubmenu extends Submenu
             settings: $this->getSettingsItem(),
             logins: $this->getLoginItem(),
             security: $this->getSecurityItem(),
+            mcp: $this->getMcpItem(),
             grants: $this->getGrantItem(),
             tokens: $this->getMcpTokenItem(),
             credentials: $this->getCredentialItem(),
@@ -78,6 +80,19 @@ class AccountSubmenu extends Submenu
                 ->url(['/admin/credential/index'])
                 ->routes(['admin/credential/'])
                 ->icon('lock')
+            : null;
+    }
+
+    /**
+     * @see McpController::actionIndex()
+     */
+    protected function getMcpItem(): ?NavItem
+    {
+        return Mcp::getComponent()->enableHttp
+            ? NavItem::make()
+                ->label(Yii::t('skeleton', 'MCP_CONNECT_LABEL'))
+                ->url(['/admin/mcp/index'])
+                ->icon('robot')
             : null;
     }
 

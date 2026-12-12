@@ -274,6 +274,9 @@ it once:
 claude mcp add --transport http website https://www.example.com/mcp --header "Authorization: Bearer <token>"
 ```
 
+The account's *Connect AI* tab (`admin/mcp/index`) shows the endpoint's address and how Claude, Claude Code and other
+apps connect to it.
+
 A token is shown once and stored as its HMAC (`UserToken` types `mcp-read`, `mcp-write`); a disabled user's tokens stop
 working, and guessed tokens are counted per address (`authenticationAttemptLimit`, `429` past it); an expired token is
 no guess, and a valid one is never refused.

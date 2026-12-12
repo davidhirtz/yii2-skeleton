@@ -14,6 +14,7 @@ import autocomplete from './includes/autocomplete';
 import linkField from './includes/linkField';
 import busy from './includes/busy';
 import collapse from './includes/collapse';
+import copy from './includes/copy';
 import filter from './includes/filter';
 import {closeModal, createModal} from './includes/modals';
 import multiselect from './includes/multiselect';
@@ -68,6 +69,7 @@ onLoad(($container) => {
     queryAll('[data-link-field]', linkField);
     queryAll('[data-busy]', busy);
     queryAll('[data-collapse]', collapse);
+    queryAll('[data-copy]', copy);
     queryAll('[data-filter]', filter);
     queryAll('[data-modal]', closeModal);
     queryAll('select[data-multiselect]', multiselect);
