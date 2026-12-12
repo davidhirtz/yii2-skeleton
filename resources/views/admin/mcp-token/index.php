@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Hirtz\Skeleton\Html\P;
 use Hirtz\Skeleton\Html\Pre;
+use Hirtz\Skeleton\Mcp\Mcp;
 use Hirtz\Skeleton\Models\User;
 use Hirtz\Skeleton\Modules\Admin\Widgets\Grids\McpTokenGridView;
 use Hirtz\Skeleton\Modules\Admin\Widgets\Navs\AccountHeader;
@@ -39,7 +40,9 @@ if ($token) {
         ->content(Alert::make()
             ->warning()
             ->content(
-                P::make()->text(Yii::t('skeleton', 'MCP_TOKEN_SECRET_TEXT')),
+                P::make()->text(Yii::t('skeleton', 'MCP_TOKEN_SECRET_TEXT', [
+                    'url' => Mcp::getComponent()->getResourceUrl(),
+                ])),
                 Pre::make()->attribute('id', 'mcp-token')->text($token),
             ));
 }

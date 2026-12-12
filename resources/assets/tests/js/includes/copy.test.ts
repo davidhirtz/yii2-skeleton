@@ -2,8 +2,9 @@ import {afterEach, describe, expect, it, vi} from 'vitest';
 import copy from '../../../src/js/includes/copy';
 
 const render = () => {
-    document.body.innerHTML = '<pre id="url"> https://www.example.com/mcp </pre>'
-        + '<button data-copy="#url" data-copy-success="Copied"><div class="icon-text"><i></i><div>Copy</div></div></button>';
+    document.body.innerHTML = '<input id="url" value=" https://www.example.com/mcp " readonly>'
+        + '<button data-copy="#url" data-copy-success="Copied" aria-label="Copy"><span class="fas fa-clipboard"></span></button>'
+        + '<div class="tooltip"><div class="tooltip-inner">Copy</div></div>';
 
     const $button = document.querySelector('button')!;
     copy($button);
@@ -19,7 +20,7 @@ describe('copy', () => {
         vi.unstubAllGlobals();
     });
 
-    it('copies the text and shows the success label for a moment', async () => {
+    it('copies the value and shows a check for a moment', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
         vi.stubGlobal('navigator', {clipboard: {writeText}});
 
@@ -28,23 +29,28 @@ describe('copy', () => {
         await settle();
 
         expect(writeText).toHaveBeenCalledWith('https://www.example.com/mcp');
-        expect($button.textContent).toBe('Copied');
+        expect($button.querySelector('span')!.className).toBe('fas fa-check');
+        expect($button.getAttribute('aria-label')).toBe('Copied');
+        expect(document.querySelector('.tooltip-inner')!.textContent).toBe('Copied');
 
         vi.useFakeTimers();
         $button.click();
         await vi.advanceTimersByTimeAsync(2000);
 
-        expect($button.textContent).toBe('Copy');
+        expect($button.querySelector('span')!.className).toBe('fas fa-clipboard');
+        expect($button.getAttribute('aria-label')).toBe('Copy');
+        expect(document.querySelector('.tooltip-inner')!.textContent).toBe('Copy');
     });
 
-    it('selects the text when the clipboard refuses', async () => {
+    it('selects the value when the clipboard refuses', async () => {
         vi.stubGlobal('navigator', {clipboard: {writeText: vi.fn().mockRejectedValue(new Error('denied'))}});
 
         const $button = render();
+        const $input = document.querySelector('input')!;
         $button.click();
         await settle();
 
-        expect(window.getSelection()?.toString().trim()).toBe('https://www.example.com/mcp');
-        expect($button.textContent).toBe('Copy');
+        expect($input.selectionEnd! - $input.selectionStart!).toBe($input.value.length);
+        expect($button.querySelector('span')!.className).toBe('fas fa-clipboard');
     });
 });

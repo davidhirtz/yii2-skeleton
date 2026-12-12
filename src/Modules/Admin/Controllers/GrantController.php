@@ -124,6 +124,7 @@ class GrantController extends Controller
 
         return $this->render('index', [
             'grants' => $this->getGrantProvider($user),
+            'mcp' => Mcp::getComponent(),
             'user' => $user,
         ]);
     }

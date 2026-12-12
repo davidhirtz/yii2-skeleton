@@ -274,9 +274,6 @@ it once:
 claude mcp add --transport http website https://www.example.com/mcp --header "Authorization: Bearer <token>"
 ```
 
-The account's *Connect AI* tab (`admin/mcp/index`) shows the endpoint's address and how Claude, Claude Code and other
-apps connect to it.
-
 A token is shown once and stored as its HMAC (`UserToken` types `mcp-read`, `mcp-write`); a disabled user's tokens stop
 working, and guessed tokens are counted per address (`authenticationAttemptLimit`, `429` past it); an expired token is
 no guess, and a valid one is never refused.
@@ -293,13 +290,14 @@ by URL and `claude mcp add --transport http website https://www.example.com/mcp`
 ```
 
 A client identifies itself by a Client ID Metadata Document (there is no dynamic registration), the user approves it,
-read-only or read-write, on the admin's consent page (`admin/grant/authorize`), and revokes it under the account's
-*Connected apps* (a manager under the user's). Access tokens last `accessTokenLifetime` (an hour), refresh tokens
-`refreshTokenLifetime` (30 days) and rotate; reusing a rotated one revokes the connection. The tokens are bound to the
-endpoint's URL, so behind a proxy `Request::$trustedHosts` must be set or the metadata names `http://`. A password
-change revokes every connection and token, as it logs out the other sessions. A change made through MCP records its
-client in the trail (`trail.client`: the OAuth client's host, `MCP token #12` or `mcp/serve`). A resource is a
-definition appended to `resources` as a closure, a tool to `tools`:
+read-only or read-write, on the admin's consent page (`admin/grant/authorize`), and revokes it under the account's *AI
+apps*, which also explains how Claude, ChatGPT and other apps connect (a manager under the user's *Connected apps*).
+Access tokens last `accessTokenLifetime` (an hour), refresh tokens `refreshTokenLifetime` (30 days) and rotate; reusing
+a rotated one revokes the connection. The tokens are bound to the endpoint's URL, so behind a proxy
+`Request::$trustedHosts` must be set or the metadata names `http://`. A password change revokes every connection and
+token, as it logs out the other sessions. A change made through MCP records its client in the trail (`trail.client`: the
+OAuth client's host, `MCP token #12` or `mcp/serve`). A resource is a definition appended to `resources` as a closure, a
+tool to `tools`:
 
 ```php
 'mcp' => [

@@ -5,68 +5,73 @@ declare(strict_types=1);
 namespace Hirtz\Skeleton\Tests\Functional;
 
 use Hirtz\Skeleton\Models\Forms\LoginForm;
+use Hirtz\Skeleton\Models\OAuthGrant;
 use Hirtz\Skeleton\Test\TestCase;
 use Hirtz\Skeleton\Test\Traits\FunctionalTestTrait;
 use Hirtz\Skeleton\Test\Traits\UserFixtureTrait;
-use Yii;
-use yii\helpers\Inflector;
+use Override;
 
 class McpConnectPageTest extends TestCase
 {
     use FunctionalTestTrait;
     use UserFixtureTrait;
 
-    public function testThePageIsMissingWithoutTheEndpoint(): void
+    #[Override]
+    protected function setUp(): void
     {
-        $this->login();
-        $this->open('admin/mcp/index');
+        parent::setUp();
 
-        self::assertResponseStatusCodeSame(404);
-
-        $this->open('admin/account/update');
-        self::assertSelectorNotExists('.tabs a[href="/admin/mcp/index"]');
+        $this->config['components']['mcp'] = ['enableHttp' => true, 'enableOAuth' => true];
+        $this->reloadApplication();
     }
 
-    public function testATokenConnectsWithoutOAuth(): void
+    public function testThePageExplainsHowToConnectBeforeAnyAppIs(): void
     {
-        $this->enableMcp(['enableHttp' => true]);
-
         $this->login();
-        $this->open('admin/mcp/index');
+        $this->open('admin/grant/index');
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('.tabs a.active[href="/admin/mcp/index"]');
-        self::assertSelectorNotExists('.tabs a.active[href="/admin/mcp-token/index"]');
+        self::assertSelectorExists('.tabs a.active[href="/admin/grant/index"]');
         self::assertSelectorExists('a.nav-link.active[href="/admin/account/update"]');
-        self::assertSelectorTextSame('#mcp-url', 'https://www.test.localhost/mcp');
-        self::assertSelectorExists('button[data-copy="#mcp-url"]');
-        self::assertSelectorTextSame('#mcp-command', 'claude mcp add --transport http ' . $this->getServerName()
-            . ' https://www.test.localhost/mcp --header "Authorization: Bearer <token>"');
-        self::assertAnySelectorTextNotContains('.form-row', 'Add custom connector');
+        self::assertSelectorNotExists('.grid');
+        self::assertSelectorNotExists('.card-header');
+        self::assertSelectorExists('.input-group input#mcp-url[readonly][value="https://www.test.localhost/mcp"]');
+        self::assertSelectorExists('.input-group-append button[data-copy="#mcp-url"][data-tooltip][aria-label="Copy"]');
+        self::assertAnySelectorTextContains('.form-row', 'Add custom connector');
+        self::assertAnySelectorTextContains('.form-row', 'Add custom MCP server');
         self::assertSelectorExists('.card a[href="/admin/mcp-token/index"]');
     }
 
-    public function testClaudeConnectsThroughOAuth(): void
+    public function testAConnectedAppIsListedAboveTheInstructions(): void
     {
-        $this->enableMcp(['enableHttp' => true, 'enableOAuth' => true]);
+        $grant = OAuthGrant::create();
+        $grant->user_id = $this->getUserFromFixture('owner')->id;
+        $grant->client_id = 'https://claude.ai/oauth/mcp-oauth-client-metadata';
+        $grant->client_name = 'Claude';
+        $grant->resource = 'https://www.test.localhost/mcp';
+        $grant->scope = OAuthGrant::SCOPE_WRITE;
+        $grant->insert();
 
         $this->login();
-        $this->open('admin/mcp/index');
+        $this->open('admin/grant/index');
 
-        self::assertResponseIsSuccessful();
-        self::assertAnySelectorTextContains('.form-row', 'Add custom connector');
-        self::assertSelectorTextSame('#mcp-command', 'claude mcp add --transport http ' . $this->getServerName()
-            . ' https://www.test.localhost/mcp');
+        self::assertSelectorTextContains('.grid', 'Claude');
+        self::assertSelectorExists('#mcp-url');
     }
 
-    public function testAGuestIsSentToTheLogin(): void
+    public function testATokenNamesTheAddressItIsSentTo(): void
     {
-        $this->enableMcp(['enableHttp' => true]);
+        $this->config['components']['mcp'] = ['enableHttp' => true];
+        $this->reloadApplication();
 
-        $this->open('admin/mcp/index');
+        $this->login();
+        $this->open('admin/grant/index');
+        self::assertResponseStatusCodeSame(404);
 
-        self::assertCurrentUrlEquals('https://www.test.localhost/admin/account/login?returnUrl='
-            . urlencode('https://www.test.localhost/admin/mcp/index'));
+        $this->open('admin/mcp-token/create');
+        $this->submit(values: $this->prefixFormValues('McpTokenForm', ['expires' => '30']));
+
+        self::assertAnySelectorTextContains('.alert', 'sent to https://www.test.localhost/mcp');
     }
 
     private function login(): void
@@ -77,19 +82,5 @@ class McpConnectPageTest extends TestCase
             'email' => $this->getUserFromFixture('owner')->email,
             'password' => 'password',
         ]));
-    }
-
-    /**
-     * @param array<string, mixed> $config
-     */
-    private function enableMcp(array $config): void
-    {
-        $this->config['components']['mcp'] = $config;
-        $this->reloadApplication();
-    }
-
-    private function getServerName(): string
-    {
-        return Inflector::slug(Yii::$app->name);
     }
 }
