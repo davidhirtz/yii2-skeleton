@@ -15,23 +15,33 @@ on:
 
 jobs:
   test:
-    name: PHP ${{ matrix.php }}
+    name: PHP ${{ matrix.php }}, ${{ matrix.database.name }}
     runs-on: ubuntu-latest
 
+    # The servers the live registry reports: MySQL 8.0 for most installations, MariaDB 11.8 for Strato and IONOS.
     strategy:
       fail-fast: false
       matrix:
         php: ${{ fromJSON(inputs.php-versions) }}
+        database:
+          - id: mysql-8.0
+            name: MySQL 8.0
+            image: mysql:8.0
+            health: mysqladmin ping --host=127.0.0.1
+          - id: mariadb-11.8
+            name: MariaDB 11.8
+            image: mariadb:11.8
+            health: healthcheck.sh --connect --innodb_initialized
 
     services:
-      mariadb:
-        image: mariadb:lts
+      database:
+        image: ${{ matrix.database.image }}
         env:
-          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: yes
-          MARIADB_DATABASE: yii2_test
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: yii2_test
         ports:
           - 3306/tcp
-        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=10s --health-timeout=5s --health-retries=5
+        options: --health-cmd="${{ matrix.database.health }}" --health-interval=10s --health-timeout=5s --health-retries=10
 
     steps:
       - name: Check out the bundle
@@ -52,6 +62,7 @@ jobs:
       # The runner ships MySQL's client, whose mysqldump fails against a MariaDB server; the backup and restore
       # tests need the matching one.
       - name: Use the MariaDB client
+        if: startsWith(matrix.database.id, 'mariadb')
         run: sudo apt-get install -y --no-install-recommends mariadb-client
 
       # Ubuntu ships libheif's codecs as plugins: without the encoder, Imagick writes every AVIF as an empty file and
@@ -75,7 +86,7 @@ jobs:
         run: composer update --no-interaction --no-progress --prefer-dist --optimize-autoloader
 
       - name: Point the tests at the database
-        run: echo "MYSQL_DSN=mysql:host=127.0.0.1;port=${{ job.services.mariadb.ports['3306'] }};dbname=yii2_test" >> "$GITHUB_ENV"
+        run: echo "MYSQL_DSN=mysql:host=127.0.0.1;port=${{ job.services.database.ports['3306'] }};dbname=yii2_test" >> "$GITHUB_ENV"
 
       # The console application resolves its base path to the working directory, and the bundle's own
       # config/test.php is the whole configuration a test run needs.
@@ -92,6 +103,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: logs-php${{ matrix.php }}
+          name: logs-php${{ matrix.php }}-${{ matrix.database.id }}
           path: runtime/logs
           if-no-files-found: ignore
