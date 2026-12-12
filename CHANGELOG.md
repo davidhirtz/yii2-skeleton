@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Fixed counting a `SearchQuery` under MySQL's `only_full_group_by`
 - Added `search/optimize` and `SearchDriverInterface::optimize()`; `clear()` takes `$indexedBefore`
 - Changed `search/rebuild` and `MysqlDriver::index()` to update rows in place instead of deleting and reinserting them
 - Changed the account's *Connected apps* tab to *AI apps*, explaining how Claude, ChatGPT and other apps connect

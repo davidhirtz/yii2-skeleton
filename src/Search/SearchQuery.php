@@ -23,7 +23,13 @@ class SearchQuery extends ActiveQuery
     public float $titleBoost = 3.0;
 
     private ?string $scoreExpression = null;
+
+    /**
+     * @var array<string, string>
+     */
+    private array $scoreParams = [];
     private bool $isGroupedByModel = false;
+    private bool $isScalarQuery = false;
 
     /**
      * Falls back to a `title LIKE` for a query without a single word character, such as `@` or `...`.
@@ -52,20 +58,18 @@ class SearchQuery extends ActiveQuery
         $content = "MATCH($alias.[[title]], $alias.[[content]]) AGAINST(:searchContent IN BOOLEAN MODE)";
 
         $this->scoreExpression = "(($title) * $this->titleBoost + ($content)) * $alias.[[weight]]";
+        $this->scoreParams = [':searchTitle' => $against, ':searchContent' => $against];
 
         $this->andWhere(new Expression("MATCH($alias.[[title]], $alias.[[content]]) AGAINST(:searchMatch IN BOOLEAN MODE)"));
 
-        return $this->addParams([
-            ':searchTitle' => $against,
-            ':searchContent' => $against,
-            ':searchMatch' => $against,
-        ]);
+        return $this->addParams([':searchMatch' => $against]);
     }
 
     protected function matchingTitle(string $search): static
     {
         $alias = $this->getTableAlias();
         $this->scoreExpression = "$alias.[[weight]]";
+        $this->scoreParams = [];
 
         return $this->andWhere(['like', "$alias.[[title]]", $this->sanitizeSearchString($search)]);
     }
@@ -122,10 +126,32 @@ class SearchQuery extends ActiveQuery
         return parent::prepare($builder);
     }
 
+    /**
+     * MySQL's `only_full_group_by` refuses the score beside `COUNT(*)`, so a scalar query selects nothing more.
+     */
+    #[Override]
+    protected function queryScalar($selectExpression, $db)
+    {
+        $this->isScalarQuery = true;
+
+        try {
+            return parent::queryScalar($selectExpression, $db);
+        } finally {
+            $this->isScalarQuery = false;
+        }
+    }
+
     protected function applySelect(): void
     {
         $alias = $this->getTableAlias();
         $score = $this->scoreExpression ?? "$alias.[[weight]]";
+
+        if ($this->isScalarQuery && !$this->isGroupedByModel) {
+            $this->params = array_diff_key($this->params, $this->scoreParams);
+            return;
+        }
+
+        $this->addParams($this->scoreParams);
 
         if ($this->isGroupedByModel) {
             $this->select = [

@@ -153,6 +153,30 @@ class SearchQueryTest extends TestCase
     }
 
     /**
+     * MySQL enables `ONLY_FULL_GROUP_BY` by default, MariaDB does not.
+     */
+    public function testCountWorksUnderOnlyFullGroupBy(): void
+    {
+        $db = Yii::$app->getDb();
+        $mode = $db->createCommand('SELECT @@SESSION.sql_mode')->queryScalar();
+
+        try {
+            $db->createCommand("SET SESSION sql_mode = CONCAT(@@SESSION.sql_mode, ',ONLY_FULL_GROUP_BY')")->execute();
+
+            self::assertSame(10, (int)Search::find()->count());
+            self::assertSame(1, (int)Search::find()->matching('firma')->count());
+
+            $query = Search::find()->matching('firma');
+            self::assertCount(1, $query->all());
+            self::assertSame(1, (int)$query->count());
+
+            self::assertSame(2, SearchComponent::getComponent()->count(new SearchRequest('Impressum')));
+        } finally {
+            $db->createCommand('SET SESSION sql_mode = :mode', [':mode' => $mode])->execute();
+        }
+    }
+
+    /**
      * @param list<string> $languages
      * @param list<class-string> $models
      * @return list<int>
