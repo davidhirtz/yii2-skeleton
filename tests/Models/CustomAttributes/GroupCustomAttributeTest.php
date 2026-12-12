@@ -232,11 +232,11 @@ class GroupCustomAttributeTest extends TestCase
 
         self::assertTrue($model->save(), implode(' ', $model->getErrorSummary(true)));
 
-        self::assertSame([
+        $this->assertStoredValues([
             'links' => [
                 ['label' => 'Label', 'label_de' => 'Label DE', 'url' => 'https://example.com'],
             ],
-        ], $this->findStoredValues($model));
+        ], $model);
 
         $loaded = GroupRecord::findOne($model->id);
 
@@ -329,6 +329,27 @@ class GroupCustomAttributeTest extends TestCase
         $model->type = GroupRecord::TYPE_DEFAULT;
 
         return $model;
+    }
+
+    /**
+     * MySQL's `json` column sorts an object's keys, MariaDB's keeps them as written.
+     *
+     * @param array<array-key, mixed> $expected
+     */
+    private function assertStoredValues(array $expected, GroupRecord $model): void
+    {
+        self::assertSame(self::sortKeys($expected), self::sortKeys($this->findStoredValues($model)));
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     * @return array<array-key, mixed>
+     */
+    private static function sortKeys(array $values): array
+    {
+        ksort($values);
+
+        return array_map(fn (mixed $value): mixed => is_array($value) ? self::sortKeys($value) : $value, $values);
     }
 
     /**

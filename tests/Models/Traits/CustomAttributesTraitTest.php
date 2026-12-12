@@ -86,14 +86,14 @@ class CustomAttributesTraitTest extends TestCase
 
         self::assertTrue($model->save(), implode(' ', $model->getErrorSummary(true)));
 
-        self::assertSame([
+        $this->assertStoredValues([
             'subtitle' => 'Subtitle',
             'featured' => true,
             'count' => 3,
             'layout' => 2,
             'tags' => ['a', 'c'],
             'note' => 'Note',
-        ], $this->findStoredValues($model));
+        ], $model);
 
         $loaded = CustomAttributeRecord::findOne($model->id);
 
@@ -207,12 +207,12 @@ class CustomAttributesTraitTest extends TestCase
         self::assertSame('Subtitle DE', $duplicate->subtitle_de);
         self::assertSame(3, $duplicate->count);
 
-        self::assertSame([
+        $this->assertStoredValues([
             'subtitle' => 'Subtitle',
             'subtitle_de' => 'Subtitle DE',
             'featured' => false,
             'count' => 3,
-        ], $this->findStoredValues($duplicate));
+        ], $duplicate);
     }
 
     public function testInvisibleAttributeIsUnsafeAndKeepsItsValue(): void
@@ -432,6 +432,27 @@ class CustomAttributesTraitTest extends TestCase
         self::assertTrue($model->save(), implode(' ', $model->getErrorSummary(true)));
 
         return $model;
+    }
+
+    /**
+     * MySQL's `json` column sorts an object's keys, MariaDB's keeps them as written.
+     *
+     * @param array<array-key, mixed> $expected
+     */
+    private function assertStoredValues(array $expected, CustomAttributeRecord $model): void
+    {
+        self::assertSame(self::sortKeys($expected), self::sortKeys($this->findStoredValues($model)));
+    }
+
+    /**
+     * @param array<array-key, mixed> $values
+     * @return array<array-key, mixed>
+     */
+    private static function sortKeys(array $values): array
+    {
+        ksort($values);
+
+        return array_map(fn (mixed $value): mixed => is_array($value) ? self::sortKeys($value) : $value, $values);
     }
 
     /**

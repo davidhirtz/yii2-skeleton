@@ -30,7 +30,8 @@ class RbacTimestampsTest extends TestCase
 
         foreach (self::COLUMNS as $table => $columns) {
             foreach ($columns as $name) {
-                self::assertSame('bigint(20)', $db->getTableSchema("{{%$table}}", true)?->getColumn($name)?->dbType);
+                // MySQL 8 reports no display width
+                self::assertMatchesRegularExpression('/^bigint(\(20\))?$/', (string)$db->getTableSchema("{{%$table}}", true)?->getColumn($name)?->dbType);
             }
         }
 
