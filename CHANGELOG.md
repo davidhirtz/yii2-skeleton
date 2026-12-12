@@ -1,6 +1,7 @@
 ## Unreleased
 
 - Added `Web\User::canAssignAuthItem()`: an admin can assign and revoke the other roles
+- Fixed `migrate` exiting 0 when it refuses to run; `checkHistory()` and `repairHistory()` now throw
 - Fixed `Source::srcset()` turning a single URL into `src`, which a `<picture>` ignores
 
 ## 3.32.0 (November 24, 2026)

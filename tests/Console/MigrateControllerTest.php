@@ -132,9 +132,10 @@ class MigrateControllerTest extends TestCase
         $controller->resetDbCredentials();
 
         $controller->interactive = false;
-        $controller->runAction('up');
 
-        self::assertEquals('Database connection not configured.' . PHP_EOL, $controller->flushStdOutBuffer());
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Database connection not configured.');
+        $controller->runAction('up');
     }
 
     public function testActionBackupAndRestore(): void

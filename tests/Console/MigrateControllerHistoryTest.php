@@ -10,6 +10,7 @@ use Hirtz\Skeleton\Test\TestCase;
 use Hirtz\Skeleton\Test\Traits\StdOutBufferControllerTrait;
 use Override;
 use Yii;
+use yii\console\Exception;
 
 class MigrateControllerHistoryTest extends TestCase
 {
@@ -47,17 +48,19 @@ class MigrateControllerHistoryTest extends TestCase
         $controller = $this->createController();
         $controller->upgradeFile = '@runtime/does-not-exist.php';
 
-        self::assertTrue($controller->checkHistoryPublic('backup'));
-        self::assertTrue($controller->checkHistoryPublic('create'));
-        self::assertTrue($controller->checkHistoryPublic('history'));
-        self::assertFalse($controller->checkHistoryPublic('up'));
+        $controller->checkHistoryPublic('backup');
+        $controller->checkHistoryPublic('create');
+        $controller->checkHistoryPublic('history');
+
+        $this->expectException(Exception::class);
+        $controller->checkHistoryPublic('up');
     }
 
     public function testAResolvableHistoryIsLeftAlone(): void
     {
         $controller = $this->createController();
 
-        self::assertTrue($controller->checkHistoryPublic());
+        $controller->checkHistoryPublic();
         self::assertSame('', $controller->flushStdOutBuffer());
     }
 
@@ -68,8 +71,31 @@ class MigrateControllerHistoryTest extends TestCase
         $controller = $this->createController();
         $controller->upgradeFile = '@runtime/does-not-exist.php';
 
-        self::assertFalse($controller->checkHistoryPublic());
+        self::assertSame(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR'), $this->getRefusal($controller));
         self::assertStringContainsString(self::LEGACY, $controller->flushStdOutBuffer());
+    }
+
+    /**
+     * @see https://github.com/davidhirtz/yii2-monorepo/issues/834
+     */
+    public function testARefusedMigrationDoesNotExitZero(): void
+    {
+        $this->insertLegacyRow();
+
+        $file = Yii::getAlias('@runtime/fails.php');
+        file_put_contents($file, '<?php exit(1);');
+
+        $controller = $this->createController();
+        $controller->upgradeFile = '@runtime/fails.php';
+        $controller->skipBackup = true;
+
+        try {
+            $this->expectException(Exception::class);
+            $this->expectExceptionMessage('The upgrade script exited with status 1.');
+            $controller->runAction('up');
+        } finally {
+            unlink($file);
+        }
     }
 
     /**
@@ -96,8 +122,9 @@ class MigrateControllerHistoryTest extends TestCase
         $controller = $this->createController();
         $controller->upgradeFile = '@runtime/repair.php';
         $controller->skipBackup = true;
+        $controller->checkHistoryPublic();
 
-        self::assertTrue($controller->checkHistoryPublic());
+        self::assertStringContainsString($file, $controller->flushStdOutBuffer());
 
         unlink($file);
     }
@@ -116,9 +143,11 @@ class MigrateControllerHistoryTest extends TestCase
         $controller->upgradeFile = '@runtime/noop.php';
         $controller->skipBackup = true;
 
-        self::assertFalse($controller->checkHistoryPublic());
-
-        unlink($file);
+        try {
+            self::assertSame(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR'), $this->getRefusal($controller));
+        } finally {
+            unlink($file);
+        }
     }
 
     /**
@@ -138,7 +167,7 @@ class MigrateControllerHistoryTest extends TestCase
         $controller = $this->createController();
         $controller->upgradeFile = '@runtime/does-not-exist.php';
 
-        self::assertFalse($controller->checkHistoryPublic());
+        $this->getRefusal($controller);
         self::assertStringContainsString($class, $controller->flushStdOutBuffer());
     }
 
@@ -186,6 +215,17 @@ class MigrateControllerHistoryTest extends TestCase
         }
     }
 
+    private function getRefusal(MigrateHistoryControllerMock $controller): string
+    {
+        try {
+            $controller->checkHistoryPublic();
+        } catch (Exception $exception) {
+            return $exception->getMessage();
+        }
+
+        self::fail('The history was not refused.');
+    }
+
     private function createController(): MigrateHistoryControllerMock
     {
         return new MigrateHistoryControllerMock('migration', Application::current());
@@ -196,8 +236,8 @@ class MigrateHistoryControllerMock extends MigrateController
 {
     use StdOutBufferControllerTrait;
 
-    public function checkHistoryPublic(string $actionId = 'up'): bool
+    public function checkHistoryPublic(string $actionId = 'up'): void
     {
-        return $this->checkHistory($actionId);
+        $this->checkHistory($actionId);
     }
 }

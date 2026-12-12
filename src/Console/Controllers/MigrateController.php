@@ -110,33 +110,33 @@ class MigrateController extends \yii\console\controllers\MigrateController
         return $options;
     }
 
+    /**
+     * A refusal throws: a `false` from `beforeAction()` exits 0, and a deployment would carry on.
+     */
     #[Override]
     public function beforeAction($action): bool
     {
-        if (!Yii::$app->getDb()->dsn) {
-            if (!$this->interactive) {
-                $this->stderr('Database connection not configured.' . PHP_EOL, Console::FG_RED);
-                return false;
-            }
-
+        if (!Yii::$app->getDb()->dsn && $this->interactive) {
             $this->actionConfig(false);
         }
 
         if (!Yii::$app->getDb()->dsn) {
-            return false;
+            throw new Exception('Database connection not configured.');
         }
 
-        return $this->checkHistory($action->id) && parent::beforeAction($action);
+        $this->checkHistory($action->id);
+
+        return parent::beforeAction($action);
     }
 
     /**
      * Must repair before `parent::beforeAction()` computes the new migrations, and guards only the migrating
      * actions, since `repairHistory()` calls `actionBackup()` itself and `create` must take no metadata lock.
      */
-    protected function checkHistory(string $actionId): bool
+    protected function checkHistory(string $actionId): void
     {
         if (!in_array($actionId, self::MIGRATING_ACTIONS, true)) {
-            return true;
+            return;
         }
 
         /** @var MigrationHistory $history */
@@ -144,7 +144,7 @@ class MigrateController extends \yii\console\controllers\MigrateController
         $unresolved = $history->getUnresolved();
 
         if ($unresolved === []) {
-            return true;
+            return;
         }
 
         $this->stdout(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_TEXT', [
@@ -155,25 +155,24 @@ class MigrateController extends \yii\console\controllers\MigrateController
             $this->stdout("  $version" . PHP_EOL);
         }
 
-        return $this->repairHistory($history);
+        $this->repairHistory($history);
     }
 
     /**
      * The file's presence is the authorization, since a deployment cannot be asked to confirm anything.
      */
-    protected function repairHistory(MigrationHistory $history): bool
+    protected function repairHistory(MigrationHistory $history): void
     {
         $file = $this->upgradeFile === '' ? null : Yii::getAlias($this->upgradeFile, false);
 
         if (!is_string($file) || !is_file($file)) {
-            $this->stderr(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR') . PHP_EOL, Console::FG_RED);
-            return false;
+            throw new Exception(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR'));
         }
 
         // Before the repair, not after: the backup otherwise captures a database the script has already
         // rewritten, and `migrateUp()` would take it too late to be worth anything.
         if (!$this->backUpOnce()) {
-            return false;
+            throw new Exception('No migration was applied.');
         }
 
         $this->stdout(Yii::t('skeleton', 'MIGRATE_UPGRADE_TEXT', ['file' => $file]) . PHP_EOL);
@@ -181,17 +180,14 @@ class MigrateController extends \yii\console\controllers\MigrateController
         passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($file), $status);
 
         if ($status !== ExitCode::OK) {
-            return false;
+            throw new Exception("The upgrade script exited with status $status.");
         }
 
         $history->refresh();
 
         if ($history->getUnresolved() !== []) {
-            $this->stderr(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR') . PHP_EOL, Console::FG_RED);
-            return false;
+            throw new Exception(Yii::t('skeleton', 'MIGRATE_UNRESOLVED_ERROR'));
         }
-
-        return true;
     }
 
     /**

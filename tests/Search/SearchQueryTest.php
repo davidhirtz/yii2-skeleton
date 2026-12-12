@@ -16,7 +16,9 @@ use Override;
 use Yii;
 
 /**
- * InnoDB fulltext does not see uncommitted rows, so the documents are committed and removed by hand.
+ * InnoDB fulltext does not see uncommitted rows, so the documents are committed and removed by hand. The table is
+ * rebuilt first: a deleted row stays in a word's document count until it is purged, so the relevance drifts with
+ * every run and passes zero, which ties every hit (#835).
  */
 class SearchQueryTest extends TestCase
 {
@@ -37,6 +39,9 @@ class SearchQueryTest extends TestCase
         parent::setUp();
 
         Yii::$app->getDb()->getTransaction()?->commit();
+        Search::deleteAll();
+        Yii::$app->getDb()->createCommand('ALTER TABLE ' . Search::tableName() . ' FORCE')->execute();
+
         $this->indexDocuments();
     }
 
