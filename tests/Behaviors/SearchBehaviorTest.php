@@ -22,6 +22,8 @@ use Yii;
  */
 class SearchBehaviorTest extends TestCase
 {
+    private const string AGED_AT = '2000-01-01 00:00:00';
+
     #[Override]
     protected function setUpSchema(): void
     {
@@ -69,22 +71,22 @@ class SearchBehaviorTest extends TestCase
         $record = $this->createRecord();
         $record->insert();
 
-        $id = $this->findDocuments($record)[0]->id;
+        $this->ageDocuments($record);
 
         $record->tenant_id = 8;
         self::assertSame(1, $record->update());
 
         $document = $this->findDocuments($record)[0];
 
-        self::assertNotSame($id, $document->id);
+        self::assertNotSame(self::AGED_AT, (string)$document->updated_at);
         self::assertSame(8, (int)$document->tenant_id);
 
-        $id = $document->id;
+        $this->ageDocuments($record);
 
         $record->excluded = 'not indexed';
         self::assertSame(1, $record->update());
 
-        self::assertSame($id, $this->findDocuments($record)[0]->id);
+        self::assertSame(self::AGED_AT, (string)$this->findDocuments($record)[0]->updated_at);
     }
 
     /**
@@ -101,12 +103,12 @@ class SearchBehaviorTest extends TestCase
         ]);
 
         $record->insert();
-        $id = $this->findDocuments($record)[0]->id;
+        $this->ageDocuments($record);
 
         $record->excluded = 'not indexed, but still a trigger';
         self::assertSame(1, $record->update());
 
-        self::assertNotSame($id, $this->findDocuments($record)[0]->id);
+        self::assertNotSame(self::AGED_AT, (string)$this->findDocuments($record)[0]->updated_at);
     }
 
     public function testDeleteRemovesTheDocuments(): void
@@ -172,6 +174,14 @@ class SearchBehaviorTest extends TestCase
         $record->tenant_id = 7;
 
         return $record;
+    }
+
+    /**
+     * The row keeps its id when rewritten, so a new `updated_at` is what tells a rewrite.
+     */
+    private function ageDocuments(SearchableActiveRecord $record): void
+    {
+        Search::updateAll(['updated_at' => self::AGED_AT], ['model_class' => $record::class, 'model_id' => $record->id]);
     }
 
     /**

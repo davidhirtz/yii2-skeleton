@@ -346,6 +346,7 @@ attribute through `Validators\Interfaces\JsonSchemaInterface`; an attribute no v
 | `user/create`, `user/password <email>` | create an account, set a password (`--password` or `YII_USER_PASSWORD`) |
 | `upgrade/passwords` | mail a reset link to every user without a password |
 | `search/rebuild [models]`, `search/clear [models]` | the fulltext index, optionally limited to a comma-separated list (`search/rebuild Entry,Category`) |
+| `search/optimize` | purges what deletes and text edits leave in the fulltext index, whose relevance drifts with them; blocks index writes while it runs, so schedule it nightly beside `trail/optimize` |
 | `trail/clear`, `trail/optimize`, `trail/update-models` | trail retention and class renames; `clear` takes `--sleep` |
 | `user-login/clear`, `user-login/optimize`, `user-token/clear`, `user-token/optimize`, `upload/clear` | login history (`--sleep`), expired tokens, abandoned uploads |
 | `consent/clear`, `consent/optimize` | cookie consent log retention; `clear` takes `--sleep` |

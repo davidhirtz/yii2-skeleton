@@ -6,6 +6,7 @@ namespace Hirtz\Skeleton\Console\Controllers;
 
 use Hirtz\Skeleton\Console\Controllers\Traits\ControllerTrait;
 use Hirtz\Skeleton\Db\ActiveRecord;
+use Hirtz\Skeleton\Db\DateTime;
 use Hirtz\Skeleton\Models\Interfaces\SearchableInterface;
 use Hirtz\Skeleton\Search\Search;
 use Yii;
@@ -28,7 +29,7 @@ class SearchController extends Controller
     /**
      * Rebuilds the search index.
      *
-     * Not a single transaction, so a crash leaves a partial index rather than a locked table, and the fulltext index
+     * Not a single transaction, so a crash leaves the previous rows rather than a locked table, and the fulltext index
      * sees the batches as they commit.
      *
      * @param string|null $models a comma-separated list of class or short names, defaults to every registered class
@@ -40,10 +41,10 @@ class SearchController extends Controller
         }
 
         $driver = $this->getSearch()->getDriver();
+        $startedAt = new DateTime();
 
         foreach ($this->getModelClasses($models) as $modelClass => $queryClass) {
             $this->interactiveStartStdout("Indexing $modelClass ... ");
-            $driver->clear($modelClass);
 
             $count = 0;
 
@@ -62,8 +63,34 @@ class SearchController extends Controller
                 }
             }
 
+            // A document not indexed since the start has no searchable record left; one saved meanwhile stays
+            $driver->clear($modelClass, $startedAt);
+
             $this->interactiveStdout(Yii::$app->getFormatter()->asInteger($count) . ' documents');
             $this->interactiveDoneStdout();
+        }
+
+        return ExitCode::OK;
+    }
+
+    /**
+     * Purges what deletes and text changes left in the search index, whose relevance drifts with them.
+     *
+     * Blocks writes to the index while it runs, so schedule it at night.
+     */
+    public function actionOptimize(): int
+    {
+        if (!$this->isEnabled()) {
+            return ExitCode::CONFIG;
+        }
+
+        $this->interactiveStartStdout('Optimizing search index ... ');
+        $success = $this->getSearch()->getDriver()->optimize();
+        $this->interactiveDoneStdout($success);
+
+        if (!$success) {
+            $this->stderr('Optimizing the search index failed.' . PHP_EOL);
+            return ExitCode::UNSPECIFIED_ERROR;
         }
 
         return ExitCode::OK;
