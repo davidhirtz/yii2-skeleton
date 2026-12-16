@@ -133,10 +133,11 @@ class SchemaBuilderTest extends TestCase
         self::assertSame(['title' => 'Size', 'enum' => ['s', 'm', 'l']], $properties['size']);
         self::assertSame('integer', $properties['status']['type'] ?? null);
         self::assertEqualsCanonicalizing(array_keys(SchemaRecord::getStatusDefinitions()), $properties['status']['enum'] ?? null);
-        self::assertStringStartsWith('Values: ', $properties['status']['description'] ?? '');
+        $description = $properties['status']['description'] ?? '';
+        self::assertStringStartsWith('Values: ', $description);
 
         foreach (SchemaRecord::getStatusDefinitions() as $value => $definition) {
-            self::assertStringContainsString("$value: {$definition->getName()}", $properties['status']['description'] ?? '');
+            self::assertStringContainsString("$value: {$definition->getName()}", $description);
         }
     }
 
