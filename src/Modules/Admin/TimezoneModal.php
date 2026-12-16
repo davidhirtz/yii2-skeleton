@@ -49,7 +49,7 @@ class TimezoneModal extends Widget
 
     public function getModal(): ?Modal
     {
-        $timeZone = new DateTimeZone(Yii::$app->getFormatter()->timeZone);
+        $timeZone = new DateTimeZone(Yii::$app->getTimeZone());
         $utcDateTime = new DateTime('now', new DateTimeZone('UTC'));
 
         return Modal::make()
