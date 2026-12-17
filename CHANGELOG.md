@@ -1,4 +1,4 @@
-## Unreleased
+## 3.34.0 (December 17, 2026)
 
 - Added `ConfigFile::isWritable()`; `ConfigFile::write()` writes a writable file in place when its directory is read-only
 
