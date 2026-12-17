@@ -307,11 +307,13 @@ class SchemaBuilder
     protected function mapCustomAttribute(Model $model, CustomAttribute $definition): array
     {
         if ($definition instanceof SelectCustomAttribute) {
-            $enum = array_keys($definition->getOptions($model));
+            $options = $definition->getOptions($model);
+            $enum = array_keys($options);
+            $description = $options ? self::describeEnum($options) : null;
 
             return $definition->isMultiple()
-                ? ['type' => 'array', 'items' => ['enum' => $enum]]
-                : ['enum' => $enum];
+                ? ['description' => $description, 'type' => 'array', 'items' => ['enum' => $enum]]
+                : ['description' => $description, 'enum' => $enum];
         }
 
         if ($definition instanceof HtmlCustomAttribute) {

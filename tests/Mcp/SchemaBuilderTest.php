@@ -190,8 +190,8 @@ class SchemaBuilderTest extends TestCase
         self::assertSame(['title' => 'Flag', 'type' => 'boolean'], $properties['flag']);
         self::assertSame(['title' => 'Count', 'type' => 'integer', 'maximum' => 10], $properties['count']);
         self::assertSame(['title' => 'Ratio', 'type' => 'number'], $properties['ratio']);
-        self::assertSame(['title' => 'Layout', 'enum' => [1, 2]], $properties['layout']);
-        self::assertSame(['title' => 'Tags', 'type' => 'array', 'items' => ['enum' => ['a', 'b']]], $properties['tags']);
+        self::assertSame(['title' => 'Layout', 'description' => 'Values: 1: Eins, 2: Zwei.', 'enum' => [1, 2]], $properties['layout']);
+        self::assertSame(['title' => 'Tags', 'description' => 'Values: a: Å, b: ą.', 'type' => 'array', 'items' => ['enum' => ['a', 'b']]], $properties['tags']);
         self::assertSame(['title' => 'Intro', 'description' => 'Purified to the tags a[aria-label|href|rel|target|title], br, li, ol, p, span, strong, ul.', 'type' => 'string', 'contentMediaType' => 'text/html', 'maxLength' => 65535], $properties['intro']);
         self::assertSame(['title' => 'Contact', 'type' => 'string', 'maxLength' => 255, 'format' => 'email'], $properties['contact']);
         self::assertSame('string', $properties['link']['type'] ?? null);
