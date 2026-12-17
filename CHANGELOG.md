@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added `ConfigFile::isWritable()`; `ConfigFile::write()` writes a writable file in place when its directory is read-only
+
 ## 3.33.0 (December 12, 2026)
 
 - Fixed `ModelReferenceTrait::$attribute_counts` coming back in MySQL's key order instead of by name

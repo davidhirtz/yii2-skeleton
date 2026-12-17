@@ -33,8 +33,13 @@ class ConfigFile
         // A request reading the file while it is written would parse half of it, so it is swapped in whole.
         $temp = "$file." . SecretKey::generate(8) . '.tmp';
 
-        if (@file_put_contents($temp, $contents) === false || !@rename($temp, $file)) {
-            @unlink($temp);
+        if (@file_put_contents($temp, $contents) !== false) {
+            if (!@rename($temp, $file)) {
+                @unlink($temp);
+                return false;
+            }
+        } elseif (!is_file($file) || @file_put_contents($file, $contents, LOCK_EX) === false) {
+            // Without a writable directory the swap is impossible, but a writable file is still written in place
             return false;
         }
 
@@ -43,6 +48,28 @@ class ConfigFile
         }
 
         return true;
+    }
+
+    public static function isWritable(string $file): bool
+    {
+        $file = Yii::getAlias($file);
+
+        if (is_file($file) && is_writable($file)) {
+            return true;
+        }
+
+        $directory = dirname($file);
+
+        // A missing directory is created, so the nearest one that exists decides
+        while (!is_dir($directory)) {
+            if ($directory === dirname($directory)) {
+                return false;
+            }
+
+            $directory = dirname($directory);
+        }
+
+        return is_writable($directory);
     }
 
     /**

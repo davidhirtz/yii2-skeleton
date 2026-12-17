@@ -86,6 +86,54 @@ class ConfigFileTest extends TestCase
         self::assertSame(['params.php'], array_values(array_diff((array)scandir($this->folder), ['.', '..'])));
     }
 
+    public function testAWritableFileInAReadOnlyDirectoryIsWrittenInPlace(): void
+    {
+        $file = "$this->folder/params.php";
+        ConfigFile::write($file, ['key' => 'value']);
+        chmod($this->folder, 0o555);
+
+        try {
+            self::assertTrue(ConfigFile::isWritable($file));
+            self::assertTrue(ConfigFile::write($file, ['key' => 'Grüße 東京 🔑']));
+            self::assertSame(['key' => 'Grüße 東京 🔑'], require $file);
+            self::assertSame(['params.php'], array_values(array_diff((array)scandir($this->folder), ['.', '..'])));
+        } finally {
+            chmod($this->folder, 0o755);
+        }
+    }
+
+    public function testAReadOnlyFileInAReadOnlyDirectoryIsNotWritten(): void
+    {
+        $file = "$this->folder/params.php";
+        ConfigFile::write($file, ['key' => 'value']);
+        chmod($file, 0o444);
+        chmod($this->folder, 0o555);
+
+        try {
+            self::assertFalse(ConfigFile::isWritable($file));
+            self::assertFalse(ConfigFile::write($file, ['key' => 'changed']));
+            self::assertSame(['key' => 'value'], require $file);
+        } finally {
+            chmod($this->folder, 0o755);
+            chmod($file, 0o644);
+        }
+    }
+
+    public function testAMissingFileIsWritableWhereItsDirectoryCanBeCreated(): void
+    {
+        FileHelper::createDirectory($this->folder);
+        self::assertTrue(ConfigFile::isWritable("$this->folder/nested/params.php"));
+
+        chmod($this->folder, 0o555);
+
+        try {
+            self::assertFalse(ConfigFile::isWritable("$this->folder/nested/params.php"));
+            self::assertFalse(ConfigFile::isWritable("$this->folder/params.php"));
+        } finally {
+            chmod($this->folder, 0o755);
+        }
+    }
+
     public function testRenderWritesThePhpdocAndVersion(): void
     {
         $contents = ConfigFile::render(['key' => 'value'], "First line\nSecond line");
