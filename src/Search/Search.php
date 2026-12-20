@@ -55,7 +55,6 @@ class Search extends Component
 
     public function getDriver(): SearchDriverInterface
     {
-        /** @var SearchDriverInterface $driver */
         $driver = $this->driverInstance ??= Yii::createObject($this->driver);
         return $driver;
     }

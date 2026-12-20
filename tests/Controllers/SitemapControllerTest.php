@@ -210,7 +210,7 @@ class SitemapControllerTest extends TestCase
         $controller = Yii::createObject(SitemapController::class, ['sitemap', Yii::$app]);
 
         foreach ($controller->behaviors() as $behavior) {
-            if (is_array($behavior) && $behavior['class'] === PageCache::class) {
+            if (is_array($behavior) && ($behavior['class'] ?? null) === PageCache::class) {
                 /** @var list<string> $variations */
                 $variations = $behavior['variations'] ?? [];
                 return $variations;

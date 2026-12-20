@@ -218,7 +218,6 @@ class GroupCustomAttribute extends CustomAttribute
             ? "{$owner->formName()}[$this->name][$index]"
             : "{$owner->formName()}[$this->name]";
 
-        /** @var CustomAttributeGroupItem $item */
         $item = Yii::createObject($this->itemClass, [$this, $owner, $formName, $this->multiple ? $index : null]);
 
         foreach ($values as $name => $value) {

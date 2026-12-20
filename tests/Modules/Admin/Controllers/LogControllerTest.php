@@ -65,7 +65,9 @@ class LogControllerTest extends TestCase
         $response = Yii::$app->runAction('admin/log/index');
 
         self::assertInstanceOf(Response::class, $response);
-        self::assertStringContainsString('log=app.log', $response->getHeaders()->get('location'));
+        $location = $response->getHeaders()->get('location');
+        self::assertIsString($location);
+        self::assertStringContainsString('log=app.log', $location);
     }
 
     public function testIndexIsForbiddenForANonAdmin(): void
@@ -185,7 +187,9 @@ class LogControllerTest extends TestCase
         $response = Yii::$app->runAction('admin/log/view', ['log' => 'app.log', 'raw' => true]);
 
         self::assertInstanceOf(Response::class, $response);
-        self::assertStringContainsString('text/plain', $response->getHeaders()->get('content-type'));
+        $contentType = $response->getHeaders()->get('content-type');
+        self::assertIsString($contentType);
+        self::assertStringContainsString('text/plain', $contentType);
     }
 
     public function testDeleteRemovesTheFile(): void

@@ -106,7 +106,6 @@ class ApplicationInfo extends InfoList
 
     protected function addMigrationRow(): void
     {
-        /** @var MigrationHistory $history */
         $history = Yii::createObject(MigrationHistory::class, [Yii::$app->getDb()]);
         $migration = $history->getLastApplied();
 

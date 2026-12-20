@@ -53,7 +53,6 @@ class RegistryController extends Controller
             return ExitCode::OK;
         }
 
-        /** @var RegistryClient $client */
         $client = Yii::$container->get(RegistryClient::class, [], ['url' => $url, 'key' => $key]);
         $report = $this->createReport();
         $response = $client->push($report);

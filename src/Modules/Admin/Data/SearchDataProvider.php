@@ -45,7 +45,6 @@ class SearchDataProvider extends BaseDataProvider
             $request = $request->withLimit($pagination->getLimit(), $pagination->getOffset());
         }
 
-        /** @var SearchResultBuilder $builder */
         $builder = Yii::createObject(SearchResultBuilder::class, [Search::getComponent()]);
 
         return array_map(fn (SearchResult $result): array => ['result' => $result], $builder->build($request, false));

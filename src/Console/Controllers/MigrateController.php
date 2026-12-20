@@ -139,7 +139,6 @@ class MigrateController extends \yii\console\controllers\MigrateController
             return;
         }
 
-        /** @var MigrationHistory $history */
         $history = Yii::createObject(MigrationHistory::class, [Yii::$app->getDb()]);
         $unresolved = $history->getUnresolved();
 

@@ -31,7 +31,7 @@ class TestLogger extends Logger
     public function log($message, $level, $category = 'application'): void
     {
         if ($this->isRecording) {
-            $this->messages[] = [$message, $level, $category, microtime(true), []];
+            $this->messages[] = [$message, $level, $category, microtime(true), [], memory_get_usage()];
         }
 
         if (

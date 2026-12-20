@@ -151,7 +151,7 @@ class McpController extends Controller
         }
 
         foreach ($expected as $name => $value) {
-            $header = $this->decodeHeaderValue($headers->get($name));
+            $header = $this->decodeHeaderValue($headers->get($name) ?: null);
 
             if ($header === null || $header !== $value) {
                 return new JsonRpcException(JsonRpcException::HEADER_MISMATCH, "Header mismatch: $name");

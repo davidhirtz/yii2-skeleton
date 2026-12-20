@@ -120,7 +120,6 @@ class Report implements JsonSerializable
      */
     protected function getMigration(Connection $db): array
     {
-        /** @var MigrationHistory $history */
         $history = Yii::createObject(MigrationHistory::class, [$db]);
         $last = $history->getLastApplied();
 

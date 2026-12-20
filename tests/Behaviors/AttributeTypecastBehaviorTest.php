@@ -434,11 +434,6 @@ class AttributeTypecastBehaviorTest extends TestCase
                 {
                     return AttributeTypecastBehavior::TYPE_INTEGER;
                 }
-
-                #[Override]
-                public function validateAttribute($model, $attribute): void
-                {
-                }
             });
 
         $behavior = new AttributeTypecastBehavior();

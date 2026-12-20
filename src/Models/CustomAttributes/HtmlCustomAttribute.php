@@ -44,7 +44,6 @@ class HtmlCustomAttribute extends CustomAttribute
             return null;
         }
 
-        /** @var HtmlValidator $validator */
         $validator = $this->htmlValidator ??= Yii::createObject($this->validator);
 
         return $validator;

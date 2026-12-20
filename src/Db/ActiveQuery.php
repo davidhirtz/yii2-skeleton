@@ -33,7 +33,6 @@ class ActiveQuery extends \yii\db\ActiveQuery
      */
     public function __construct(string $modelClass, array $config = [])
     {
-        /** @var T $model */
         $model = Yii::createObject($modelClass);
         parent::__construct($model::class, $config);
     }
@@ -309,7 +308,7 @@ class ActiveQuery extends \yii\db\ActiveQuery
 
         // The inverse relation would point at the relation's shared model instance; `selectWith()` sets it itself.
         $query = clone $query;
-        $query->inverseOf = null; // @phpstan-ignore assign.propertyType (Yii types it string, its own default is null)
+        $query->inverseOf = null;
         $query->indexBy = null;
         $query->asArray = false;
         $query->join = null;

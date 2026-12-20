@@ -121,7 +121,6 @@ class SearchController extends Controller
             return [];
         }
 
-        /** @var SearchResultBuilder $builder */
         $builder = Yii::createObject(SearchResultBuilder::class, [Search::getComponent()]);
 
         return $builder->build($request);

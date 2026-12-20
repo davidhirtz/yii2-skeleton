@@ -167,7 +167,6 @@ class User extends \yii\web\User
 
     public static function setSessionlessIdentity(?\Hirtz\Skeleton\Models\User $identity): self
     {
-        /** @var self $webuser */
         $webuser = Yii::createObject([
             'class' => self::class,
             'identityClass' => \Hirtz\Skeleton\Models\User::class,
