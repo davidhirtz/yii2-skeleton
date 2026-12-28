@@ -77,6 +77,26 @@ class ClientMetadataFetcherTest extends TestCase
         $this->assertRefused();
     }
 
+    public function testAClientAlsoSupportingNoAuthenticationIsAccepted(): void
+    {
+        // ChatGPT's document prefers a signed assertion and lists `none` beside it
+        $this->handler->append(new Response(200, [], $this->getDocument([
+            'token_endpoint_auth_method' => 'private_key_jwt',
+            'token_endpoint_auth_methods_supported' => ['none', 'private_key_jwt'],
+        ])));
+
+        self::assertSame(self::CLIENT_ID, $this->createFetcher()->fetch(self::CLIENT_ID)->clientId);
+    }
+
+    public function testAClientSupportingOnlyConfidentialMethodsIsRefused(): void
+    {
+        $this->handler->append(new Response(200, [], $this->getDocument([
+            'token_endpoint_auth_method' => 'private_key_jwt',
+            'token_endpoint_auth_methods_supported' => ['private_key_jwt'],
+        ])));
+        $this->assertRefused();
+    }
+
     public function testAnInsecureRedirectUriIsRefused(): void
     {
         $this->handler->append(new Response(200, [], $this->getDocument(['redirect_uris' => ['http://claude.ai/callback']])));

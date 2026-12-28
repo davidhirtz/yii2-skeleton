@@ -26,7 +26,7 @@ readonly class ClientMetadata
             throw new OAuthException(OAuthException::INVALID_CLIENT, 'The document names another client_id.');
         }
 
-        if (($data['token_endpoint_auth_method'] ?? 'none') !== 'none') {
+        if (!self::supportsPublicClient($data)) {
             throw new OAuthException(OAuthException::INVALID_CLIENT, 'Only public clients are supported.');
         }
 
@@ -46,6 +46,17 @@ readonly class ClientMetadata
         $name = is_string($name) ? mb_substr(trim($name), 0, 100) : null;
 
         return new self($clientId, $name ?: null, array_values($redirectUris));
+    }
+
+    /**
+     * @param array<array-key, mixed> $data
+     */
+    private static function supportsPublicClient(array $data): bool
+    {
+        $supported = $data['token_endpoint_auth_methods_supported'] ?? null;
+
+        return ($data['token_endpoint_auth_method'] ?? 'none') === 'none'
+            || (is_array($supported) && in_array('none', $supported, true));
     }
 
     public function allowsRedirectUri(string $uri): bool
