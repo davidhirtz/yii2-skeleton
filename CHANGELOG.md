@@ -1,4 +1,4 @@
-## Unreleased
+## 3.35.0 (December 28, 2026)
 
 - Changed the MCP schema of a `SelectCustomAttribute` to name its options' labels
 - Fixed the MCP's OAuth refusing a client that supports `none` beside its preferred auth method, such as ChatGPT
