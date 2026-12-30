@@ -126,9 +126,11 @@
     }
   }
 
-  //&::-webkit-date-and-time-value {
-  //  min-width: 85px; // Seems to be a good minimum safe width
-  //}
+  // iOS gives an empty date or time no line of its own, and centers a filled one.
+  &::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: start;
+  }
 }
 
 .input-group {
