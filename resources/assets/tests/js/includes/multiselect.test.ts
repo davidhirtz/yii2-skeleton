@@ -109,6 +109,26 @@ describe('multiselect', () => {
         expect($popover.dataset.open).toBeUndefined();
     });
 
+    it('toggles on the caret, while a click beside it only opens', () => {
+        const $caret = document.querySelector('.multiselect-caret') as HTMLElement;
+        const $control = document.querySelector('.multiselect') as HTMLElement;
+
+        $caret.click();
+        expect($popover.dataset.open).toBe('true');
+
+        $control.click();
+        expect($popover.dataset.open).toBe('true');
+
+        const mousedown = new MouseEvent('mousedown', {bubbles: true, cancelable: true});
+        $caret.dispatchEvent(mousedown);
+        expect(mousedown.defaultPrevented).toBe(true);
+
+        $caret.click();
+        expect($popover.dataset.open).toBeUndefined();
+        expect($input.getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe($input);
+    });
+
     it('is initialised once', () => {
         multiselect($select);
 

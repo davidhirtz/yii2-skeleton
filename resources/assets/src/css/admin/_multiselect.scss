@@ -7,6 +7,7 @@
   gap: .25rem;
   min-height: calc(2.5rem + 2px);
   padding: .3125rem 2.5rem .3125rem .5rem;
+  position: relative;
 
   &:hover:not(:has(.multiselect-search:disabled)),
   &:focus-within {
@@ -19,6 +20,17 @@
   &:has(.multiselect-search:disabled) {
     --input-bg-color: var(--input-disabled-bg-color);
     --input-color: var(--input-disabled-color);
+    cursor: default;
+  }
+}
+
+.multiselect-caret {
+  cursor: pointer;
+  inset: 0 0 0 auto;
+  position: absolute;
+  width: 2.5rem;
+
+  .multiselect:has(.multiselect-search:disabled) & {
     cursor: default;
   }
 }

@@ -38,7 +38,11 @@ export default ($select: HTMLSelectElement) => {
     $listbox.id = listboxId;
     $listbox.setAttribute('role', 'listbox');
 
-    $control.append($input);
+    const $caret = document.createElement('span');
+    $caret.className = 'multiselect-caret';
+    $caret.setAttribute('aria-hidden', 'true');
+
+    $control.append($input, $caret);
     $popover.append($listbox);
     $select.hidden = true;
     $select.after($control, $popover);
@@ -172,10 +176,15 @@ export default ($select: HTMLSelectElement) => {
         }
 
         if (!$input.disabled) {
+            const isToggledOff = event.target === $caret && $popover.matches(':popover-open');
+
             $input.focus();
-            open();
+            isToggledOff ? close() : open();
         }
     });
+
+    // The blur would close the options before the click, which then opened them again.
+    $caret.addEventListener('mousedown', (event: Event) => event.preventDefault());
 
     $listbox.addEventListener('click', (event: Event) => {
         const $option = (event.target as HTMLElement).closest<HTMLElement>('[role="option"]');
