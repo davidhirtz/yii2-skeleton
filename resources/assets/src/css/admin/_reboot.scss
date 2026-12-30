@@ -168,6 +168,16 @@ textarea {
   resize: vertical;
 }
 
+// iOS zooms into a focused field below 16px. The line height keeps the field as tall as it is elsewhere.
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+    line-height: 1.375rem;
+  }
+}
+
 // The muted colour, so a placeholder and a stand-in showing nothing is set (`.input.text-muted`) read alike.
 ::placeholder {
   opacity: 1;

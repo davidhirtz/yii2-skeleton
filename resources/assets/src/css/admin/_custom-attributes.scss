@@ -1,3 +1,5 @@
+@use "../shared/breakpoints" as *;
+
 // A group is a set of rows of its own, so it is spaced off the plain fields around it — the form's own gap is
 // what the first and last one already have.
 .custom-attribute-group-fieldset {
@@ -66,8 +68,10 @@
   border-top: 0;
   padding: 1rem;
 
-  .form-row {
-    grid-template-columns: 6rem auto;
+  @include media-breakpoint-up(sm) {
+    .form-row {
+      grid-template-columns: 6rem auto;
+    }
   }
 }
 

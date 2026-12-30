@@ -53,6 +53,12 @@
   }
 }
 
-.sticky {
+.sticky,
+[data-sticky="bottom"] {
   position: sticky;
+}
+
+// `.sticky` is only the look of a stuck bar here: losing the position with it would drop the bar out of view.
+[data-sticky="bottom"] {
+  bottom: 0;
 }

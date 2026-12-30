@@ -1,4 +1,5 @@
 const metrics = new WeakMap<HTMLElement, {reclaim: number; offset: number}>();
+const gaps = new WeakMap<HTMLElement, {$before: Element | null; gap: number}>();
 const items = new Set<HTMLElement>();
 let bound = false;
 let resizeTimeout = 0;
@@ -7,6 +8,7 @@ let resizeTimeout = 0;
 // document offset, both read in the expanded state with transitions suppressed so the values are exact.
 const measure = ($el: HTMLElement): void => {
     if ($el.dataset.sticky === 'bottom') {
+        gaps.delete($el);
         return;
     }
 
@@ -29,6 +31,41 @@ const measure = ($el: HTMLElement): void => {
     metrics.set($el, {reclaim: Math.max(0, expanded - collapsed), offset});
 };
 
+const hasBox = ($el: Element): boolean => $el.getClientRects().length > 0;
+
+const getElementBefore = ($el: HTMLElement): Element | null => {
+    let $before = $el.previousElementSibling;
+
+    while ($before && !hasBox($before)) {
+        $before = $before.previousElementSibling;
+    }
+
+    return $before;
+};
+
+// Compared with the content above it and never with `window.innerHeight`: iOS resizes the viewport while its toolbar
+// collapses, and the two disagree for as long as that takes.
+const isStuckToBottom = ($el: HTMLElement): boolean => {
+    const $before = getElementBefore($el);
+
+    const getGap = (): number => $el.getBoundingClientRect().top
+        - ($before?.getBoundingClientRect().bottom ?? $el.parentElement?.getBoundingClientRect().top ?? 0);
+
+    let natural = gaps.get($el);
+
+    if (!natural || natural.$before !== $before) {
+        const position = $el.style.position;
+
+        $el.style.position = 'static';
+        natural = {$before, gap: getGap()};
+        $el.style.position = position;
+
+        gaps.set($el, natural);
+    }
+
+    return getGap() < natural.gap - 1;
+};
+
 const update = (): void => {
     const viewport = window.innerHeight;
     const maxScroll = document.documentElement.scrollHeight - viewport;
@@ -39,12 +76,15 @@ const update = (): void => {
             return;
         }
 
-        const rect = $el.getBoundingClientRect();
-
         if ($el.dataset.sticky === 'bottom') {
-            $el.classList.toggle('sticky', rect.bottom >= viewport);
+            if (hasBox($el)) {
+                $el.classList.toggle('sticky', isStuckToBottom($el));
+            }
+
             return;
         }
+
+        const rect = $el.getBoundingClientRect();
 
         // Only collapse when the page can still be scrolled to the stick point after the header
         // reclaims its height — otherwise collapsing would shorten the page below that point and flicker.

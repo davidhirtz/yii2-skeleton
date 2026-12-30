@@ -52,17 +52,17 @@
   align-content: start;
   gap: .5rem;
 
+  .form-checkbox-row & {
+    display: flex;
+    gap: 1rem;
+  }
+
   @include media-breakpoint-up(sm) {
     grid-column-start: 2;
 
     .input[type="checkbox"],
     .input[type="radio"] {
       align-self: center;
-    }
-
-    .form-checkbox-row & {
-      display: flex;
-      gap: 1rem;
     }
 
     &:has(.form-checkbox) {
@@ -144,7 +144,7 @@ form[data-pristine] [type="submit"] {
   // named beside `.input` because an upload field renders a button and a hidden input, neither of which is one, and
   // `.custom-attribute-group` because an empty one holds its inputs only in a `<template>`.
   @include media-breakpoint-up(sm) {
-    .form-row:not(.form-checkbox-row):has(.input, .upload, .custom-attribute-group) &:not(.form-checkbox *) {
+    .form-row:not(.form-checkbox-row):has(.input, .upload, .custom-attribute-group) &:not(.form-checkbox *, .form-checkbox-row *) {
       padding: 0.5rem 0;
     }
   }
