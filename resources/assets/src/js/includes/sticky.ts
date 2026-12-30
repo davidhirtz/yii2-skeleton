@@ -2,7 +2,11 @@ const metrics = new WeakMap<HTMLElement, {reclaim: number; offset: number}>();
 const gaps = new WeakMap<HTMLElement, {$before: Element | null; gap: number}>();
 const items = new Set<HTMLElement>();
 let bound = false;
+let wasKeyboardOpen = false;
 let resizeTimeout = 0;
+
+// Taller than any browser toolbar, shorter than any on-screen keyboard.
+const KEYBOARD_MIN_HEIGHT = 150;
 
 // Measures how much height the element reclaims when it collapses (the `.sticky` styling) and its
 // document offset, both read in the expanded state with transitions suppressed so the values are exact.
@@ -109,6 +113,18 @@ const onResize = (): void => {
     resizeTimeout = window.setTimeout(remeasure, 150);
 };
 
+// iOS lifts a bottom bar above the keyboard, where it covers the field being typed in.
+const onViewportResize = (): void => {
+    const {height, scale} = window.visualViewport!;
+    const $root = document.documentElement;
+    const isOpen = $root.clientHeight - height * scale > KEYBOARD_MIN_HEIGHT;
+
+    if ($root.toggleAttribute('data-keyboard', isOpen) !== wasKeyboardOpen) {
+        wasKeyboardOpen = isOpen;
+        update();
+    }
+};
+
 const updateWithoutTransition = (): void => {
     const transitions = [...items].map(($el): [HTMLElement, string] => [$el, $el.style.transition]);
 
@@ -138,6 +154,7 @@ export default ($el: HTMLElement): void => {
     if (!bound) {
         document.addEventListener('scroll', update, {passive: true});
         window.addEventListener('resize', onResize);
+        window.visualViewport?.addEventListener('resize', onViewportResize);
 
         // An element a `:has()` rule reveals fires no event of its own, and a `ResizeObserver` reports no box
         // for one that had none when `observe()` was called — so the change that flips the rule is the signal.

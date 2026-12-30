@@ -4,6 +4,9 @@ import sticky from '../../../src/js/includes/sticky';
 const GAP = 32;
 const BAR_HEIGHT = 72;
 
+const visualViewport = Object.assign(new EventTarget(), {height: 700, scale: 1});
+vi.stubGlobal('visualViewport', visualViewport);
+
 let contentBottom = 0;
 let viewportBottom = 0;
 
@@ -69,6 +72,17 @@ describe('sticky', () => {
         isVisible = true;
         document.dispatchEvent(new Event('change'));
         expect($bar.classList.contains('sticky')).toBe(false);
+    });
+
+    it('marks an open keyboard, but neither a toolbar nor a pinch zoom', () => {
+        Object.defineProperty(document.documentElement, 'clientHeight', {value: 700, configurable: true});
+        render();
+
+        [[400, 1, true], [620, 1, false], [350, 2, false], [200, 2, true], [700, 1, false]].forEach(([height, scale, isOpen]) => {
+            Object.assign(visualViewport, {height, scale});
+            visualViewport.dispatchEvent(new Event('resize'));
+            expect(document.documentElement.hasAttribute('data-keyboard')).toBe(isOpen);
+        });
     });
 
     it('leaves no inline position behind', () => {
